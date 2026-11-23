@@ -1,5 +1,6 @@
 2.1.0
   - Preserve integer-backed objects when forcing JSON serialization, including R 4.6 character summaries (#479)
+  - Support digits = NA when encoding complex values as strings (#399).
   - AI generated fixes for unlikely edge cases: #464 #465 #466 #469
   - Fix note on deprecated structure(.Names) param in r-devel
   - Remove linebreaks from as_gzjson_b64()
