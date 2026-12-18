@@ -28,6 +28,23 @@ test_that("integer overflow handling", {
   expect_type(fromJSON("9223372036854775833333388", bigint_as_char = TRUE), "double")
 })
 
+test_that("decimal numbers use the JSON decimal point in other locales", {
+  old <- Sys.getlocale("LC_NUMERIC")
+  on.exit(suppressWarnings(Sys.setlocale("LC_NUMERIC", old)))
+  for (loc in c("et_EE.UTF-8", "de_DE.UTF-8", "German_Germany.1252")) {
+    if (nzchar(suppressWarnings(Sys.setlocale("LC_NUMERIC", loc)))) break
+  }
+  if (Sys.localeconv()[["decimal_point"]] == ".") skip("no decimal-comma locale")
+
+  json <- "[77.87,-0.125,3.5e2,1.25e-2]"
+  expected <- c(77.87, -0.125, 350, 0.0125)
+  expect_identical(fromJSON(json), expected)
+
+  con <- rawConnection(charToRaw(json))
+  on.exit(close(con), add = TRUE)
+  expect_identical(fromJSON(con), expected)
+})
+
 test_that("invalid number formats", {
   expect_error(fromJSON("-+123"), "lexical error")
   expect_error(fromJSON("+-123"), "lexical error")
