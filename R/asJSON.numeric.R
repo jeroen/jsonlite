@@ -28,6 +28,8 @@ asjson_numeric_fun <- function(x, digits = 5, use_signif = is(digits, "AsIs"), n
   }
 }
 
-# This is for the bit64 package
 setMethod("asJSON", "numeric", asjson_numeric_fun)
+# The force fallback looks up a method for the exact unclassed type.
+setMethod("asJSON", "integer", asjson_numeric_fun)
+# This is for the bit64 package
 setMethod("asJSON", "integer64", asjson_numeric_fun)
