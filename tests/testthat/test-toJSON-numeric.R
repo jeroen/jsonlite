@@ -24,6 +24,16 @@ test_that("Encoding Numbers in Data Frame", {
   expect_equal(toJSON(data.frame(foo = c(pi, NA)), na = "null", digits = 5), "[{\"foo\":3.14159},{\"foo\":null}]")
 })
 
+test_that("force encodes classed integer values", {
+  x <- structure(1L, class = "example")
+  expect_equal(toJSON(x, force = TRUE), "[1]")
+  expect_error(toJSON(x), "No method asJSON S3 class")
+
+  # Character summaries in R 4.6 are integer vectors with these S3 classes.
+  x <- structure(c(Length = 3L, N.unique = 2L), class = c("summaryDefault", "table"))
+  expect_equal(toJSON(x, force = TRUE, keep_vec_names = TRUE), '{"Length":3,"N.unique":2}')
+})
+
 test_that("Force decimal works", {
   # Force decimal for doubles
   expect_equal(toJSON(100), '[100]')
