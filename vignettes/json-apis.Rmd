@@ -175,7 +175,7 @@ organizations[1:10, c("name", "city", "strein")]
 
 ## New York Times
 
-The New York Times has several APIs as part of the NYT developer network. These interface to data from various departments, such as news articles, book reviews, real estate, etc. Registration is required (but free) and a key can be obtained at [here](http://developer.nytimes.com/signup). The code below includes some example keys for illustration purposes.
+The New York Times has several APIs as part of the NYT developer network. These interface to data from various departments, such as news articles, book reviews, real estate, etc. Registration is required (but free) and a key can be obtained at the NYT developer website. The code below includes some example keys for illustration purposes.
 
 
 ```r
