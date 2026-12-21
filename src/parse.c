@@ -7,6 +7,10 @@
 */
 
 #include <Rinternals.h>
+#include <R_ext/RS.h>
+#include <locale.h>
+#include <stdlib.h>
+#include <string.h>
 #include <yajl_tree.h>
 
 static SEXP ParseObject(yajl_val node, int bigint);
@@ -70,8 +74,22 @@ SEXP ParseValue(yajl_val node, int bigint){
     return(ScalarReal(YAJL_GET_DOUBLE(node)));
   }
   if(YAJL_IS_NUMBER(node)){
-    /* A number that is not int or double (very rare) */
-    /* This seems to correctly round to Inf/0/-Inf */
+    /* strtod may have stopped at the JSON decimal point in a non-C locale. */
+    const char *number = YAJL_GET_NUMBER(node);
+    const char *dot = strchr(number, '.');
+    const char *radix = localeconv()->decimal_point;
+    if(dot && strcmp(radix, ".") != 0){
+      size_t prefix_len = dot - number;
+      size_t radix_len = strlen(radix);
+      char *localized = R_Calloc(strlen(number) + radix_len, char);
+      memcpy(localized, number, prefix_len);
+      memcpy(localized + prefix_len, radix, radix_len);
+      strcpy(localized + prefix_len + radix_len, dot + 1);
+      double value = strtod(localized, NULL);
+      R_Free(localized);
+      return ScalarReal(value);
+    }
+    /* Keep strtod's result for overflow and underflow. */
     return(ScalarReal(YAJL_GET_DOUBLE(node)));
   }
   if(YAJL_IS_TRUE(node)){
