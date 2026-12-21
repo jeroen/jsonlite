@@ -12,6 +12,15 @@ test_that("Encoding Numbers", {
   expect_equal(toJSON(list(a = c(0.1)), digits = NA), '{"a":[0.1]}')
 })
 
+test_that("Encoding preserves the sign of zero", {
+  x <- c(-0x0p+0, 0x0p+0)
+
+  expect_identical(1 / x, c(-Inf, Inf))
+  expect_identical(toJSON(x), "[-0,0]")
+  expect_identical(toJSON(x, digits = NA), "[-0,0]")
+  expect_identical(toJSON(x, always_decimal = TRUE), "[-0.0,0.0]")
+})
+
 test_that("Encoding Numbers in Data Frame", {
   expect_equal(toJSON(data.frame(foo = 35)), "[{\"foo\":35}]")
   expect_equal(toJSON(data.frame(foo = 35L)), "[{\"foo\":35}]")
