@@ -29,8 +29,14 @@ test_that("Small nonzero numbers use scientific notation below decimal precision
   expect_equal(fromJSON(toJSON(x)), x)
   expect_equal(toJSON(1e-4), "[0.0001]")
 
+  boundaries <- c(0.1, 0.01, 0.001, 0.0001)
+  fixed <- c(
+    "[0.1,-0.1]", "[0.01,-0.01]", "[0.001,-0.001]", "[0.0001,-0.0001]"
+  )
   for (digits in 1:4) {
-    x <- 2 * 10^(-digits - 1)
+    boundary <- boundaries[[digits]]
+    expect_equal(toJSON(c(boundary, -boundary), digits = digits), fixed[[digits]])
+    x <- boundary / 5
     encoded <- toJSON(c(x, -x), digits = digits)
     expect_match(as.character(encoded), "e-", fixed = TRUE)
     expect_equal(fromJSON(encoded), c(x, -x))
