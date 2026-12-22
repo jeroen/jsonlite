@@ -26,8 +26,11 @@ SEXP R_num_to_char(SEXP x, SEXP digits, SEXP na_as_string, SEXP use_signif, SEXP
       }
     }
   } else if(isReal(x)) {
+    // A computed threshold can round above its decimal literal.
+    static const double decimal_resolution[] = {1e-1, 1e-2, 1e-3, 1e-4};
     int precision = asInteger(digits);
     int sig_digits = signif ? ceil(fmin(17, precision)) : 0;
+    double min_fixed = (precision > 0 && precision < 5) ? decimal_resolution[precision - 1] : 1e-5;
     double * xreal = REAL(x);
     for (int i=0; i<len; i++) {
       double val = xreal[i];
@@ -56,9 +59,14 @@ SEXP R_num_to_char(SEXP x, SEXP digits, SEXP na_as_string, SEXP use_signif, SEXP
           //use signifant digits rather than decimal digits
           snprintf(buf, 32, "%.*g", sig_digits, val);
         } else if(precision > -1 && precision < 10 && fabs(val) < 2147483647 && fabs(val) > 1e-5) {
-          //preferred method: fast with fixed decimal digits
-          //does not support large numbers or scientific notation
-          modp_dtoa2(val, buf, precision);
+          if(fabs(val) < min_fixed) {
+            //Use scientific notation below the fixed decimal resolution.
+            snprintf(buf, 32, "%.*e", precision, val);
+          } else {
+            //preferred method: fast with fixed decimal digits
+            //does not support large numbers or scientific notation
+            modp_dtoa2(val, buf, precision);
+          }
         } else {
           //fall back on sprintf (includes scientific notation)
           //funky formula is mostly to convert decimal digits into significant digits
