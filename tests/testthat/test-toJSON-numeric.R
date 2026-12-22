@@ -24,6 +24,20 @@ test_that("Encoding Numbers in Data Frame", {
   expect_equal(toJSON(data.frame(foo = c(pi, NA)), na = "null", digits = 5), "[{\"foo\":3.14159},{\"foo\":null}]")
 })
 
+test_that("Small nonzero numbers use scientific notation below decimal precision", {
+  x <- c(2e-7, 2e-6, 2e-5, -2e-5, 1e-4, 2e-4, 2e-3)
+  expect_equal(fromJSON(toJSON(x)), x)
+  expect_equal(toJSON(1e-4), "[0.0001]")
+
+  for (digits in 1:4) {
+    x <- 2 * 10^(-digits - 1)
+    encoded <- toJSON(c(x, -x), digits = digits)
+    expect_match(as.character(encoded), "e-", fixed = TRUE)
+    expect_equal(fromJSON(encoded), c(x, -x))
+  }
+  expect_equal(toJSON(0.4, digits = 0), "[0]")
+})
+
 test_that("force encodes classed integer values", {
   x <- structure(1L, class = "example")
   expect_equal(toJSON(x, force = TRUE), "[1]")
