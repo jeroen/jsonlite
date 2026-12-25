@@ -1,4 +1,5 @@
 2.1.0
+  - Document the 'always_decimal' argument of toJSON (#316)
   - Preserve integer-backed objects when forcing JSON serialization, including R 4.6 character summaries (#479)
   - Support digits = NA when encoding complex values as strings (#399).
   - AI generated fixes for unlikely edge cases: #464 #465 #466 #469
