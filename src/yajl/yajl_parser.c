@@ -114,6 +114,18 @@ yajl_render_error_string(yajl_handle hand, const unsigned char * jsonText,
     if (verbose) {
         size_t start, end, i;
         size_t spacesNeeded;
+        yajl_lex_error lexError = yajl_lex_get_error(hand->lexer);
+
+        /* bytesConsumed points past the bad byte, unless the lexer unread it
+         * or the parser rewound it (map errors): move the arrow back onto it */
+        if (offset > 0 &&
+            (lexError == yajl_lex_invalid_char ||
+             lexError == yajl_lex_string_invalid_utf8 ||
+             (lexError == yajl_lex_e_ok &&
+              strstr(errorText, "inside map") == NULL)))
+        {
+            offset--;
+        }
 
         spacesNeeded = (offset < 30 ? 40 - offset : 10);
         start = (offset >= 30 ? offset - 30 : 0);
