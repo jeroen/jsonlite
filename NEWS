@@ -1,4 +1,6 @@
 2.1.0
+  - Fix position of the arrow in parse error messages, which could point one
+    character past the error (#152)
   - Preserve integer-backed objects when forcing JSON serialization, including R 4.6 character summaries (#479)
   - Support digits = NA when encoding complex values as strings (#399).
   - AI generated fixes for unlikely edge cases: #464 #465 #466 #469

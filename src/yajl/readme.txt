@@ -7,3 +7,4 @@ Changes in yajl code by Jeroen:
  - Patch for error messages in yajl_tree_parse: https://github.com/lloyd/yajl/issues/144
  - Fix for windows XP: https://rt.cpan.org/Public/Bug/Display.html?id=69113
  - in yajl_tree.c added functions: push_parser_new and push_parser_get
+ - Fix position of the arrow in verbose error messages: https://github.com/jeroen/jsonlite/issues/152
