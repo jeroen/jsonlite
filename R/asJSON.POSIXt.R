@@ -33,13 +33,16 @@ setMethod("asJSON", "POSIXt", function(x, POSIXt = c("string", "ISO8601", "epoch
   }
 })
 
-asJSON_posix_mongo <- function(x, collapse = TRUE, indent = NA_integer_, ...) {
+asJSON_posix_mongo <- function(x, collapse = TRUE, indent = NA_integer_,
+  dataframe = NULL, rownames = NULL, ...) {
   if (inherits(x, "POSIXlt")) {
     x <- as.POSIXct(x)
   }
   df <- data.frame("$date" = floor(unclass(x) * 1000), check.names = FALSE)
   if (inherits(x, "scalar")) class(df) <- c("scalar", class(df))
-  tmp <- asJSON(df, digits = NA, always_decimal = FALSE, ..., collapse = FALSE)
+  # one object per date, independent of how the caller encodes data frames
+  tmp <- asJSON(df, digits = NA, always_decimal = FALSE, ..., dataframe = "rows",
+    rownames = FALSE, collapse = FALSE)
   tmp[is.na(x)] <- asJSON(NA_character_, collapse = FALSE, ...)
   if (isTRUE(collapse)) {
     collapse(tmp, inner = FALSE, indent = indent)
