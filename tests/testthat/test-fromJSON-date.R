@@ -25,3 +25,15 @@ test_that("fromJSON date objects", {
   expect_equal(toJSON(xct, POSIXt = "mongo"), toJSON(xlt, POSIXt = "mongo"))
   expect_equal(toJSON(unbox(xct[1]), POSIXt = "mongo"), toJSON(unbox(xlt[1]), POSIXt = "mongo"))
 })
+
+test_that("mongo dates do not depend on the data frame options", {
+  d <- data.frame(t = as.POSIXct(c("2020-01-01", "2020-01-02"), tz = "UTC"))
+  a <- '{"$date":1577836800000}'
+  b <- '{"$date":1577923200000}'
+  expect_equal(unclass(toJSON(d, POSIXt = "mongo", dataframe = "columns")),
+    sprintf('{"t":[%s,%s]}', a, b))
+  expect_equal(unclass(toJSON(d, POSIXt = "mongo", dataframe = "values")),
+    sprintf('[[%s],[%s]]', a, b))
+  expect_equal(unclass(toJSON(d, POSIXt = "mongo", rownames = TRUE)),
+    sprintf('[{"t":%s,"_row":1},{"t":%s,"_row":2}]', a, b))
+})
