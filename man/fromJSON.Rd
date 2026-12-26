@@ -45,7 +45,10 @@ toJSON(
 
 \item{flatten}{automatically \code{\link[=flatten]{flatten()}} nested data frames into a single non-nested data frame}
 
-\item{...}{arguments passed on to class specific \code{print} methods}
+\item{...}{arguments passed on to class specific \code{print} methods, such as \code{always_decimal}: set to \code{TRUE} to
+append \code{.0} to double values that are printed as whole numbers (for example \verb{[1.0,2.5]}). This also applies
+to values that are whole after rounding to \code{digits}. It does not change integers, missing or non-finite
+values, numbers in scientific notation, or \code{Date} and \code{POSIXt} objects. Defaults to \code{FALSE}.}
 
 \item{x}{the object to be encoded}
 
@@ -108,6 +111,10 @@ fromJSON('{"city" : "Z\\\\u00FCrich"}')
 # Decimal vs significant digits
 toJSON(pi, digits=3)
 toJSON(pi, digits=I(3))
+
+# Keep a decimal point in whole doubles, but not in integers
+toJSON(c(1, 2), always_decimal = TRUE)
+toJSON(c(1L, 2L), always_decimal = TRUE)
 
 \dontrun{
 #retrieve data frame

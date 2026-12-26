@@ -39,7 +39,10 @@
 #' @param digits max number of decimal digits to print for numeric values. Use [I()] to specify significant digits. Use `NA` for max precision.
 #' @param force unclass/skip objects of classes with no defined JSON mapping
 #' @param pretty adds indentation whitespace to JSON output. Can be TRUE/FALSE or a number specifying the number of spaces to indent (default is 2). Use a negative number for tabs instead of spaces.
-#' @param ... arguments passed on to class specific `print` methods
+#' @param ... arguments passed on to class specific `print` methods, such as `always_decimal`: set to `TRUE` to
+#'   append `.0` to double values that are printed as whole numbers (for example `[1.0,2.5]`). This also applies
+#'   to values that are whole after rounding to `digits`. It does not change integers, missing or non-finite
+#'   values, numbers in scientific notation, or `Date` and `POSIXt` objects. Defaults to `FALSE`.
 #' @references Jeroen Ooms (2014). The `jsonlite` Package: A Practical and Consistent Mapping Between JSON Data and \R{} Objects. *arXiv:1403.2805*. <https://arxiv.org/abs/1403.2805>
 #' @seealso [read_json()], [stream_in()]
 #' @examples # Stringify some data
@@ -55,6 +58,10 @@
 #' # Decimal vs significant digits
 #' toJSON(pi, digits=3)
 #' toJSON(pi, digits=I(3))
+#'
+#' # Keep a decimal point in whole doubles, but not in integers
+#' toJSON(c(1, 2), always_decimal = TRUE)
+#' toJSON(c(1L, 2L), always_decimal = TRUE)
 #'
 #' \dontrun{
 #' #retrieve data frame
