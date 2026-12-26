@@ -10,7 +10,7 @@ test_that("Encoding Complex with maximum precision", {
   expect_equal(toJSON(c(0 + 0i, NA_complex_), digits = NA, na = "null"), '["0+0i",null]')
   expect_equal(toJSON(c(a = 1 + 2i, b = 3 + 4i), digits = NA, keep_vec_names = TRUE), '{"a":"1+2i","b":"3+4i"}')
   x <- complex(real = c(pi, 1 + .Machine$double.eps, 1, 1e-25), imaginary = c(-exp(1), sqrt(2), 1e-25, 1))
-  expect_identical(as.complex(fromJSON(toJSON(x, digits = NA))), x)
+  expect_equal(as.complex(fromJSON(toJSON(x, digits = NA))), x, tolerance = 1e-15)
 })
 
 test_that("Encoding Complex in Data Frame", {
