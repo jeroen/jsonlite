@@ -203,7 +203,8 @@ stream_out <- function(x, con = stdout(), pagesize = 500, verbose = TRUE, prefix
     })
   }
 
-  invisible(apply_by_pages(x, stream_out_page, pagesize = pagesize, con = con, verbose = verbose, prefix = prefix, ...))
+  apply_by_pages(x, stream_out_page, pagesize = pagesize, con = con, verbose = verbose, prefix = prefix, ...)
+  invisible()
 }
 
 stream_out_page <- function(page, con, prefix, ...) {
